@@ -1,0 +1,162 @@
+.field-scene{
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: var(--night);
+  overflow: hidden;
+}
+
+.field-ambient{
+  position:absolute; inset:0; z-index:1; pointer-events:none;
+  opacity:0;
+  animation: field-ambient-in 2.4s ease both;
+}
+@keyframes field-ambient-in{ from{ opacity:0; } to{ opacity:1; } }
+
+.field-speck{
+  position:absolute; border-radius:50%; background:#fff;
+  animation: field-drift 6s ease-in-out infinite;
+  will-change: opacity;
+}
+@keyframes field-drift{ 0%,100%{opacity:.08;} 50%{opacity:.3;} }
+
+.field-scroll{
+  position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; z-index:2;
+  scrollbar-width: thin;
+}
+.field-canvas{ position:relative; }
+
+/* the whole field zooms out from the anchor star's exact position —
+   transform-origin is set inline in JS to match it precisely */
+.field-canvas-enter{
+  animation: field-zoom-in 2.4s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes field-zoom-in{
+  from{ opacity:0; transform: scale(0.32); }
+  to{ opacity:1; transform: scale(1); }
+}
+
+.field-lines{ position:absolute; top:0; left:0; pointer-events:none; z-index:1; }
+
+/* outer layer: one-time entrance only, staggered per point via inline delay */
+.field-point-enter{
+  position:absolute; margin-left:-4px; margin-top:-4px;
+  width:8px; height:8px;
+  opacity:0; transform:scale(0.2);
+  animation: field-point-reveal 0.8s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes field-point-reveal{
+  from{ opacity:0; transform:scale(0.2); }
+  to{ opacity:1; transform:scale(1); }
+}
+
+/* inner layer: position is now driven by a real JS physics loop (repulsion
+   + spring + jitter), which writes `transform: translate()` directly onto
+   this element every frame. No CSS keyframe here anymore — that's what
+   caused the old back-and-forth linear loop. */
+.field-point-wrap{
+  position:relative; width:8px; height:8px;
+  z-index:2;
+}
+
+.field-point{
+  position:relative; width:8px; height:8px;
+  border-radius:50%; border:none; cursor:pointer; padding:0;
+  background: radial-gradient(circle, #fff 0%, var(--gold) 45%, transparent 75%);
+  box-shadow: 0 0 14px 3px rgba(228,201,137,0.35);
+  opacity:0.75;
+  transition: opacity .5s ease, transform .5s ease, box-shadow .5s ease;
+}
+.field-point:hover{ opacity:1; transform:scale(1.3); }
+.field-point.active{ opacity:1; transform:scale(1.5); box-shadow:0 0 26px 8px rgba(228,201,137,0.6); }
+.field-point.dimmed{ opacity:0.22; }
+
+/* reels get the rose accent instead of gold — a different kind of content
+   (motion, sound) reads as a different kind of light */
+.field-point.reel{
+  background: radial-gradient(circle, #fff 0%, var(--rose) 45%, transparent 75%);
+  box-shadow: 0 0 14px 3px rgba(192,139,147,0.4);
+}
+.field-point.reel:hover{ box-shadow: 0 0 20px 5px rgba(192,139,147,0.55); }
+.field-point.reel.active{ box-shadow: 0 0 26px 8px rgba(192,139,147,0.65); }
+
+.field-new-ring{
+  position:absolute; top:50%; left:50%; width:8px; height:8px;
+  margin:-4px 0 0 -4px; border-radius:50%;
+  border:1px solid rgba(192,139,147,0.6);
+  animation: field-new-pulse 2.4s ease-out infinite;
+  pointer-events:none;
+}
+@keyframes field-new-pulse{
+  0%{ transform:scale(1); opacity:0.8; }
+  100%{ transform:scale(2.6); opacity:0; }
+}
+
+.field-hover-preview{
+  position:absolute; z-index:6; transform:translate(-50%,-120%);
+  width:120px; border-radius:6px; overflow:hidden;
+  border:1px solid rgba(228,201,137,0.3);
+  box-shadow:0 8px 24px rgba(0,0,0,0.5);
+  pointer-events:none;
+  animation: field-preview-in 0.25s ease both;
+}
+@keyframes field-preview-in{ from{opacity:0; transform:translate(-50%,-110%);} to{opacity:1; transform:translate(-50%,-120%);} }
+.field-hover-preview img{ display:block; width:100%; height:auto; }
+
+.name-point-wrap{
+  position:absolute; width:16px; height:16px; margin-left:-8px; margin-top:-8px;
+  animation: none; /* the anchor holds its position — everything else drifts, not this */
+}
+.field-point.name-point{
+  width:16px; height:16px;
+  box-shadow: 0 0 40px 10px rgba(228,201,137,0.65);
+  opacity:1; pointer-events:none;
+  animation: name-pulse 3.2s ease-in-out infinite;
+  will-change: transform, box-shadow;
+}
+@keyframes name-pulse{
+  0%,100%{ transform:scale(1); box-shadow: 0 0 40px 10px rgba(228,201,137,0.55); }
+  50%{ transform:scale(1.18); box-shadow: 0 0 56px 16px rgba(228,201,137,0.8); }
+}
+
+.field-empty{
+  position:absolute; transform:translate(-50%,-50%);
+  font-family: var(--font-body); font-size:12px; letter-spacing:.06em;
+  color: rgba(239,234,224,0.35); white-space:nowrap;
+}
+
+.field-overlay{
+  position:fixed; inset:0; z-index:10;
+  display:flex; align-items:center; justify-content:center;
+  background: rgba(13,10,18,0.55);
+  backdrop-filter: blur(3px);
+  animation: field-fade-in .5s ease;
+  padding: 24px;
+}
+@keyframes field-fade-in{ from{opacity:0;} to{opacity:1;} }
+
+.field-card{ max-width: 560px; padding: 20px; }
+.field-card-text{
+  font-family: var(--font-display); font-weight:400;
+  font-size: clamp(18px, 3vw, 26px); line-height:1.6;
+  color: var(--cream); text-align:center;
+  min-height: 1.6em;
+}
+
+.field-reel-card{
+  display:flex; flex-direction:column; align-items:center; gap:16px;
+  max-width: 420px; width:100%;
+}
+.field-reel-frame{
+  position:relative; width:100%; max-width:360px;
+  aspect-ratio: 9 / 16;
+  background:#000; border-radius:14px; overflow:hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(228,201,137,0.15);
+}
+.field-reel-frame iframe{
+  position:absolute; inset:0; width:100%; height:100%; border:none;
+}
+.field-reel-caption{
+  font-family: var(--font-hand); font-size:20px;
+  color: var(--rose); text-align:center; max-width:340px;
+}

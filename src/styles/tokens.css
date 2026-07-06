@@ -1,0 +1,10 @@
+:root{
+  --night: #0d0a12;
+  --cream: #EFEAE0;
+  --gold: #E4C989;
+  --rose: #C08B93;
+  --ease-warm: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Manrope', sans-serif;
+  --font-hand: 'Caveat', cursive;
+}
